@@ -1,12 +1,12 @@
 {
-  "updated": "2026-12-05T13:56:46.700Z",
+  "updated": "2026-12-05T21:41:41.194Z",
   "status": {
     "metals": "ok",
     "fx": "ok",
     "brent": "ok",
     "islamicly_gold": "ok (+18.0% vs spot-implied)",
     "islamicly_silver": "ok (+21.3% vs spot-implied)",
-    "daralsabaek_gold": "ok (+1.5% vs spot-implied)",
+    "daralsabaek_gold": "ok (-1.1% vs spot-implied)",
     "daralsabaek_silver": "ok (+17.1% vs spot-implied) [per-kg ÷ 1000]"
   },
   "usAu": 3795.149902,
@@ -16,6 +16,6 @@
   "oil": 91.63,
   "inAu": 13395.04,
   "inAg": 168.21,
-  "kwAu": 38,
+  "kwAu": 37,
   "kwAg": 0.535131
 }
