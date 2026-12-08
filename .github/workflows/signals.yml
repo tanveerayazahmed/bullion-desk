@@ -1,0 +1,53 @@
+name: Update buy signals
+
+# Fed stance + dollar trend. Twice a week is enough: these move on Fed meetings
+# and macro data, not minute to minute. Gold's own signal updates with the price
+# feed, in the browser.
+on:
+  schedule:
+    - cron: "0 20 * * 2,5"     # Tue + Fri 20:00 UTC (23:00 Kuwait); Fri catches Wed Fed decisions
+  workflow_dispatch:            # manual run from the Actions tab
+  push:
+    branches: [main]
+    paths:
+      - scripts/fetch-signals.mjs
+      - .github/workflows/signals.yml
+
+permissions:
+  contents: write
+
+concurrency:
+  group: signals
+  cancel-in-progress: false
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Fetch signals
+        run: node scripts/fetch-signals.mjs
+
+      - name: Commit if changed
+        run: |
+          git config user.name  "signals-bot"
+          git config user.email "signals-bot@users.noreply.github.com"
+          git add docs/signals.json
+          if git diff --staged --quiet; then
+            echo "No change."
+          else
+            git commit -m "signals: $(date -u +'%Y-%m-%d %H:%M UTC')"
+            # the price job commits every 30 min; rebase onto it if it got there first
+            ok=0
+            for i in 1 2 3; do
+              if git pull --rebase --quiet && git push; then ok=1; break; fi
+              sleep 10
+            done
+            [ "$ok" = 1 ]
+          fi

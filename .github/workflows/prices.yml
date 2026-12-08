@@ -42,6 +42,12 @@ jobs:
             echo "No change."
           else
             git commit -m "prices: $(date -u +'%Y-%m-%d %H:%M UTC')"
-            git push
+            # the signals job also commits; rebase onto it if it got there first
+            ok=0
+            for i in 1 2 3; do
+              if git pull --rebase --quiet && git push; then ok=1; break; fi
+              sleep 10
+            done
+            [ "$ok" = 1 ]
           fi
   

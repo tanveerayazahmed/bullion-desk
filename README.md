@@ -56,6 +56,21 @@ If a scrape fails, the dashboard falls back to a coefficient — your last known
 local price divided by spot-implied — and labels the chip `derived`. Set these
 under **Fallback calibration**. When scraping works, they're ignored.
 
+## Buy signals
+
+Three checks, each green / amber / red. All three green = the downtrend has
+turned; anything less = it hasn't been shown yet.
+
+| Signal | Green when | Source | Refresh |
+|---|---|---|---|
+| Fed stance | 2y Treasury ≥0.25 below middle of target range, no hike in last 120 days | FRED (DFEDTARU, DFEDTARL, DGS2) | Tue + Fri 20:00 UTC |
+| US dollar | DXY below its 50-day average and ≥3% off its 2-year high | Yahoo DXY, FRED broad index fallback | Tue + Fri 20:00 UTC |
+| Gold trend | Above $3,426 (Nov low), back above $4,000, and last month closed higher | prices.json + history.json | With the price feed |
+
+Fed and dollar come from `scripts/fetch-signals.mjs` → `docs/signals.json`
+(workflow: **Update buy signals**, ~10s a run). Thresholds sit at the top of
+that script; gold levels are `LV` in `docs/index.html`.
+
 ## Cost
 
 Playwright + Chromium makes each run ~60s instead of ~2s. GitHub's free tier is

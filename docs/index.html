@@ -82,7 +82,22 @@ details summary:before{content:"+ ";color:var(--gold)}
 details[open] summary:before{content:"− "}
 #diag{font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--dim);line-height:1.7}
 #diag b{color:var(--txt);font-weight:500}
-@media (max-width:820px){.cards{grid-template-columns:1fr}table{font-size:11.5px}td,th{padding-left:5px;padding-right:5px}}
+.sighead{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+.sighead h2{margin-bottom:8px}
+#sigsum{font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--dim)}
+#sigsum b{color:var(--txt);font-weight:600}
+.sigs{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.sg{background:var(--card);border:1px solid var(--line);border-top:2px solid var(--sc,var(--line));border-radius:10px;padding:11px 14px 12px}
+.sg.green{--sc:var(--up)}.sg.amber{--sc:var(--warn)}.sg.red{--sc:var(--down)}
+.sg .sh{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.sg .sn{font-size:13px;font-weight:600}
+.sg .st{font-family:'IBM Plex Mono',monospace;font-size:8.5px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;padding:3px 8px;border-radius:999px;color:var(--sc,var(--dim));border:1px solid var(--sc,var(--line));white-space:nowrap}
+.sg .big{font-family:'IBM Plex Mono',monospace;font-size:15px;font-weight:600;margin:9px 0 5px}
+.sg .ln{font-family:'IBM Plex Mono',monospace;font-size:10.5px;color:var(--dim);line-height:1.75}
+.sg .ln b{color:var(--txt);font-weight:500}
+.sg .ck{font-family:'IBM Plex Mono',monospace;font-size:10.5px;line-height:1.8;margin-top:6px;border-top:1px solid var(--line);padding-top:6px}
+.ck .y{color:var(--up)}.ck .x{color:var(--dim)}
+@media (max-width:820px){.cards{grid-template-columns:1fr}.sigs{grid-template-columns:1fr}table{font-size:11.5px}td,th{padding-left:5px;padding-right:5px}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -99,6 +114,10 @@ details[open] summary:before{content:"− "}
 <div id="src"></div>
 
 <div class="cards" id="cards"></div>
+
+<div class="sighead"><h2>Buy signals</h2><span id="sigsum"></span></div>
+<div class="sigs" id="sigs"></div>
+<p class="note" id="signote"></p>
 
 <h2>Holdings</h2>
 <div class="pane">
@@ -267,6 +286,93 @@ function renderTop(){
     'days actually recorded.';
 }
 
+/* ---------------- Buy signals ---------------- */
+// Gold levels: November 2026 low, and the round number gold needs to get back above.
+const LV={floor:3426,reclaim:4000};
+const SIGF='./signals.json';
+let SIG=null;
+
+// negatives in red brackets, positives with a plus
+const sgn=(x,d,suf='')=>x==null?'—':(x<0?`<span class="down">(${n(Math.abs(x),d)}${suf})</span>`:'+'+n(x,d)+suf);
+const fmtD=d=>d?new Date(d+'T00:00:00Z').toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'2-digit',timeZone:'UTC'}):'—';
+const ago=d=>Math.round((Date.now()-new Date(d+'T00:00:00Z'))/864e5);
+
+// month close = last recorded day of that month in history.json
+function monthCloses(){const m={};for(const r of HIST){if(r.usAu!=null)m[r.d.slice(0,7)]=r.usAu;}return m;}
+
+function goldSig(){
+  const px=S.usAu; if(px==null) return null;
+  const mc=monthCloses(), cur=new Date().toISOString().slice(0,7);
+  const done=Object.keys(mc).filter(k=>k<cur).sort();
+  const last=done[done.length-1], prv=done[done.length-2];
+  const monthUp=(last&&prv)?mc[last]>mc[prv]:null;
+  const above=px>=LV.floor, reclaimed=px>=LV.reclaim;
+  let state,label;
+  if(!above){state='red';label='Below the Nov low';}
+  else if(reclaimed&&monthUp){state='green';label='Trend turning up';}
+  else {state='amber';label='Holding, not turned';}
+  const mName=k=>k?new Date(k+'-01T00:00:00Z').toLocaleDateString('en-GB',{month:'short',timeZone:'UTC'}):'';
+  return {state,label,px,above,reclaimed,monthUp,
+    last,prv,lastClose:last?mc[last]:null,prvClose:prv?mc[prv]:null,
+    mtd:last?((px-mc[last])/mc[last])*100:null,mName};
+}
+
+function sgBox(cls,name,label,big,lines,checks){
+  return `<div class="sg ${cls||''}"><div class="sh"><span class="sn">${name}</span><span class="st">${label}</span></div>
+    <div class="big">${big}</div><div class="ln">${lines.join('<br>')}</div>${checks||''}</div>`;
+}
+const ck=(ok,txt)=>`<span class="${ok?'y':'x'}">${ok?'✓':'✗'}</span> ${txt}`;
+
+function renderSignals(){
+  const out=[]; let green=0, known=0;
+
+  // 1. Fed
+  const f=SIG&&SIG.fed;
+  if(f){known++; if(f.state==='green')green++;
+    const lm=f.lastMove;
+    out.push(sgBox(f.state,'Fed stance',f.label,
+      `${n(f.lower,2)}–${n(f.upper,2)}%`,
+      [`2y Treasury <b>${n(f.y2,2)}%</b> · ${sgn(f.spread,2)} vs mid`,
+       lm?`Last move: <b>${lm.dir} ${lm.bp>0?'+':''}${lm.bp}bp</b> ${fmtD(lm.date)} (${ago(lm.date)}d ago)`:'No move in the last 2 years',
+       `Green when 2y sits ≥0.25 below mid and no recent hike`]));
+  } else out.push(sgBox('','Fed stance','no data','—',[SIG?'Source failed, see diagnostics':'Waiting for first signals run']));
+
+  // 2. Dollar
+  const u=SIG&&SIG.usd;
+  if(u){known++; if(u.state==='green')green++;
+    out.push(sgBox(u.state,'US dollar',u.label,
+      `${n(u.last,2)}`,
+      [`50-day avg <b>${n(u.sma50,2)}</b> · ${u.last<u.sma50?'below':'above'}`,
+       `${sgn(u.offHigh,1,'%')} from 2y high ${n(u.high,2)} (${fmtD(u.highDate)})`,
+       `4 weeks: ${sgn(u.chg4w,1,'%')} · ${u.source}`]));
+  } else out.push(sgBox('','US dollar','no data','—',[SIG?'Source failed, see diagnostics':'Waiting for first signals run']));
+
+  // 3. Gold
+  const g=goldSig();
+  if(g){known++; if(g.state==='green')green++;
+    out.push(sgBox(g.state,'Gold trend',g.label,
+      '$'+n(g.px,2),
+      [g.last?`${g.mName(g.last)} close <b>$${n(g.lastClose,2)}</b> · now ${sgn(g.mtd,1,'%')}`:'Month closes build from history',
+       `Floor $${n(LV.floor,0)} · reclaim $${n(LV.reclaim,0)}`],
+      `<div class="ck">${ck(g.above,`Holding above $${n(LV.floor,0)}`)}<br>${ck(g.reclaimed,`Back above $${n(LV.reclaim,0)}`)}<br>${
+        g.monthUp==null?'<span class="x">–</span> Monthly close: not enough history':
+        ck(g.monthUp,`${g.mName(g.last)} closed above ${g.mName(g.prv)}`)}</div>`));
+  } else out.push(sgBox('','Gold trend','no data','—',['Waiting for price feed']));
+
+  sigs.innerHTML=out.join('');
+  if(SIG&&SIG.status) diag.innerHTML+='<br>'+Object.entries(SIG.status).map(([k,v])=>`<b>signals ${k}</b> — ${v}`).join('<br>');
+
+  let stamp='';
+  if(SIG&&SIG.updated){
+    const age=(Date.now()-new Date(SIG.updated))/864e5;
+    stamp=` · Fed &amp; dollar checked ${new Date(SIG.updated).toLocaleDateString('en-GB',{weekday:'short',day:'2-digit',month:'short'})}`+
+      (age>5?' <span style="color:var(--warn)">(stale)</span>':'');
+  }
+  sigsum.innerHTML=`<b>${green} of 3</b> confirmed${known<3?` (${3-known} unavailable)`:''}${stamp}`;
+  signote.textContent='Fed and dollar refresh Tue and Fri nights; gold updates with the price feed. '+
+    'All three green together is the confirmation. Anything less means the downtrend has not been shown to be over.';
+}
+
 function spotFor(h){ return localPx(h.metal,h.market).v; }
 
 function renderHold(){
@@ -302,6 +408,10 @@ async function pull(){
     const r=await fetch(HISTF+'?t='+Date.now());
     if(r.ok) HIST=await r.json();
   }catch(e){}
+  try{
+    const r=await fetch(SIGF+'?t='+Date.now());
+    if(r.ok) SIG=await r.json();
+  }catch(e){}
 
   // Seed fallback coefficients once, from the rates you reported, so a failed
   // scrape still produces a sensible number instead of a dash.
@@ -311,7 +421,7 @@ async function pull(){
     for(const k in seed){const[m,mk,v]=seed[k];const b=base(m,mk);if(b)C[k]=v/b;}
     saveLocal();
   }
-  renderTop();renderHold();fill();
+  renderTop();renderSignals();renderHold();fill();
 }
 function fill(){
   const g=(m,mk)=>localPx(m,mk).v;
@@ -336,7 +446,7 @@ document.getElementById('add').onclick=()=>{
   holdings.push({metal:fMetal.value,market:fMarket.value,qty:q,perGram:fMode.value==='total'?c/q:c});
   fQty.value='';fCost.value='';saveLocal();renderHold();};
 
-renderTop();renderHold();pull();
+renderTop();renderSignals();renderHold();pull();
 setInterval(pull,5*60*1000);
 </script>
 </body>

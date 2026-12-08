@@ -1,0 +1,192 @@
+// Buy-signal inputs that the price job doesn't already collect.
+// Runs twice a week (see .github/workflows/signals.yml). Writes docs/signals.json.
+//
+//   Fed     — FRED: target range (DFEDTARU / DFEDTARL) + 2-year Treasury (DGS2).
+//             2y yield vs the middle of the target range is the market's read
+//             of where rates go next: well below = cuts priced, above = hikes.
+//   Dollar  — Yahoo DXY (DX-Y.NYB), falling back to FRED broad dollar index
+//             (DTWEXBGS). Weakening = below its 50-day average and off its high.
+//
+// Gold's own signal is computed in the browser from prices.json + history.json,
+// so it is always as fresh as the price feed.
+//
+// Same rule as the price job: a failed source writes null and says why. The
+// previous value is carried forward only if under 10 days old, and labelled.
+
+import { readFile, writeFile, mkdir } from "node:fs/promises";
+
+const OUT = "docs/signals.json";
+
+// Thresholds — kept here so they're easy to find and change.
+const FED_BAND = 0.25;      // pct points: 2y vs target mid needed to call cuts/hikes priced
+const FED_HIKE_DAYS = 120;  // a hike within this many days = still in a hiking cycle
+const USD_SMA = 50;         // days for the dollar's moving average
+const USD_OFF_HIGH = 3;     // % below its 2-year high to count as "off the high"
+
+const out = {
+  updated: new Date().toISOString(),
+  status: {},
+  fed: null,
+  usd: null,
+};
+
+function mark(key, msg) {
+  out.status[key] = msg;
+  console.log(`${key}: ${msg}`);
+}
+
+async function get(url, as = "json") {
+  const r = await fetch(url, {
+    headers: { "user-agent": "bullion-desk signals fetcher" },
+    signal: AbortSignal.timeout(25000),
+  });
+  if (!r.ok) throw new Error(`HTTP ${r.status}`);
+  return as === "json" ? r.json() : r.text();
+}
+
+// FRED's no-key CSV: "observation_date,SERIES" then "YYYY-MM-DD,value".
+// Missing values are "." or empty.
+async function fred(id, from) {
+  const csv = await get(
+    `https://fred.stlouisfed.org/graph/fredgraph.csv?id=${id}&cosd=${from}`,
+    "text"
+  );
+  const rows = csv.trim().split(/\r?\n/).slice(1).map((l) => {
+    const [d, v] = l.split(",");
+    return { d, v: v === "." || v === "" || v == null ? null : parseFloat(v) };
+  }).filter((r) => /^\d{4}-\d{2}-\d{2}$/.test(r.d) && Number.isFinite(r.v));
+  if (!rows.length) throw new Error(`${id}: no observations`);
+  return rows;
+}
+
+const daysAgo = (n) => new Date(Date.now() - n * 864e5).toISOString().slice(0, 10);
+const daysSince = (d) => Math.round((Date.now() - new Date(d + "T00:00:00Z")) / 864e5);
+const r2 = (x) => Math.round(x * 100) / 100;
+
+/* ------------------------------------------------------------------ */
+/* Fed                                                                 */
+/* ------------------------------------------------------------------ */
+
+async function fed() {
+  const from = daysAgo(800);
+  const [up, lo, y2] = await Promise.all([
+    fred("DFEDTARU", from),
+    fred("DFEDTARL", from),
+    fred("DGS2", daysAgo(30)),
+  ]);
+
+  const upper = up.at(-1).v, lower = lo.at(-1).v, mid = (upper + lower) / 2;
+  const yld = y2.at(-1);
+
+  // Most recent change in the upper bound = last policy move.
+  let lastMove = null;
+  for (let i = up.length - 1; i > 0; i--) {
+    if (up[i].v !== up[i - 1].v) {
+      lastMove = {
+        date: up[i].d,
+        dir: up[i].v > up[i - 1].v ? "hike" : "cut",
+        bp: Math.round((up[i].v - up[i - 1].v) * 100),
+      };
+      break;
+    }
+  }
+
+  const spread = yld.v - mid;
+  const hiking = lastMove?.dir === "hike" && daysSince(lastMove.date) <= FED_HIKE_DAYS;
+
+  let state, label;
+  if (spread <= -FED_BAND && !hiking) {
+    state = "green"; label = "Market pricing cuts";
+  } else if (spread >= FED_BAND || (hiking && spread > -FED_BAND)) {
+    state = "red"; label = hiking ? "Still hiking" : "Hikes priced";
+  } else {
+    state = "amber"; label = hiking ? "Hiking, but cuts starting to be priced" : "On hold";
+  }
+
+  out.fed = {
+    state, label,
+    lower, upper,
+    y2: yld.v, y2Date: yld.d,
+    spread: r2(spread),
+    lastMove,
+    asOf: up.at(-1).d,
+  };
+}
+
+/* ------------------------------------------------------------------ */
+/* Dollar                                                              */
+/* ------------------------------------------------------------------ */
+
+function usdFrom(series, source) {
+  const v = series.map((r) => r.v);
+  if (v.length < USD_SMA + 5) throw new Error(`only ${v.length} points`);
+  const last = v.at(-1);
+  const sma = v.slice(-USD_SMA).reduce((a, b) => a + b, 0) / USD_SMA;
+  let hi = -Infinity, hiDate = null;
+  for (const r of series) if (r.v > hi) { hi = r.v; hiDate = r.d; }
+  const offHigh = ((last - hi) / hi) * 100;                       // ≤ 0
+  const wk4 = v.length > 20 ? ((last - v.at(-21)) / v.at(-21)) * 100 : null;
+
+  const below = last < sma, off = offHigh <= -USD_OFF_HIGH;
+  let state, label;
+  if (below && off)       { state = "green"; label = "Weakening"; }
+  else if (below || off)  { state = "amber"; label = below ? "Turning down" : "Off the high, still firm"; }
+  else                    { state = "red";   label = "Strong, near its high"; }
+
+  out.usd = {
+    state, label, source,
+    last: r2(last), sma50: r2(sma),
+    high: r2(hi), highDate: hiDate,
+    offHigh: r2(offHigh), chg4w: wk4 == null ? null : r2(wk4),
+    asOf: series.at(-1).d,
+  };
+}
+
+async function usdYahoo() {
+  const d = await get(
+    "https://query1.finance.yahoo.com/v8/finance/chart/DX-Y.NYB?interval=1d&range=2y"
+  );
+  const res = d?.chart?.result?.[0];
+  const ts = res?.timestamp, cl = res?.indicators?.quote?.[0]?.close;
+  if (!ts?.length || !cl?.length) throw new Error("no series in response");
+  const series = ts.map((t, i) => ({
+    d: new Date(t * 1000).toISOString().slice(0, 10), v: cl[i],
+  })).filter((r) => Number.isFinite(r.v));
+  usdFrom(series, "DXY (Yahoo)");
+}
+
+async function usdFred() {
+  usdFrom(await fred("DTWEXBGS", daysAgo(740)), "Broad dollar index (FRED)");
+}
+
+/* ------------------------------------------------------------------ */
+/* Run                                                                 */
+/* ------------------------------------------------------------------ */
+
+try { await fed(); mark("fed", "ok"); }
+catch (e) { mark("fed", `failed: ${e.message}`); }
+
+try { await usdYahoo(); mark("usd", "ok (DXY)"); }
+catch (e1) {
+  try { await usdFred(); mark("usd", `ok (FRED fallback — Yahoo: ${e1.message})`); }
+  catch (e2) { mark("usd", `failed: Yahoo ${e1.message}; FRED ${e2.message}`); }
+}
+
+// Carry forward — explicitly, never silently.
+let prev = null;
+try { prev = JSON.parse(await readFile(OUT, "utf8")); } catch {}
+if (prev?.updated) {
+  const ageD = (Date.now() - new Date(prev.updated).getTime()) / 864e5;
+  for (const k of ["fed", "usd"]) {
+    if (out[k] == null && prev[k] != null && ageD < 10) {
+      out[k] = prev[k];
+      out.status[k + "_carried"] = `from ${prev.updated} (${ageD.toFixed(1)} days old)`;
+    }
+  }
+}
+
+await mkdir("docs", { recursive: true });
+await writeFile(OUT, JSON.stringify(out, null, 2) + "\n");
+
+console.log("\n--- summary ---");
+for (const [k, v] of Object.entries(out.status)) console.log(`${k}: ${v}`);
