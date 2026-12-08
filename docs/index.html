@@ -343,7 +343,7 @@ function renderSignals(){
     out.push(sgBox(u.state,'US dollar',u.label,
       `${n(u.last,2)}`,
       [`50-day avg <b>${n(u.sma50,2)}</b> · ${u.last<u.sma50?'below':'above'}`,
-       `${sgn(u.offHigh,1,'%')} from 2y high ${n(u.high,2)} (${fmtD(u.highDate)})`,
+       `${sgn(u.offHigh,1,'%')} from 6m high ${n(u.high,2)} (${fmtD(u.highDate)})`,
        `4 weeks: ${sgn(u.chg4w,1,'%')} · ${u.source}`]));
   } else out.push(sgBox('','US dollar','no data','—',[SIG?'Source failed, see diagnostics':'Waiting for first signals run']));
 

@@ -64,7 +64,7 @@ turned; anything less = it hasn't been shown yet.
 | Signal | Green when | Source | Refresh |
 |---|---|---|---|
 | Fed stance | 2y Treasury ≥0.25 below middle of target range, no hike in last 120 days | FRED (DFEDTARU, DFEDTARL, DGS2) | Tue + Fri 20:00 UTC |
-| US dollar | DXY below its 50-day average and ≥3% off its 2-year high | Yahoo DXY, FRED broad index fallback | Tue + Fri 20:00 UTC |
+| US dollar | DXY below its 50-day average and ≥3% off its 6-month high | Yahoo DXY, FRED broad index fallback | Tue + Fri 20:00 UTC |
 | Gold trend | Above $3,426 (Nov low), back above $4,000, and last month closed higher | prices.json + history.json | With the price feed |
 
 Fed and dollar come from `scripts/fetch-signals.mjs` → `docs/signals.json`

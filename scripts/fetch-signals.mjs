@@ -21,7 +21,9 @@ const OUT = "docs/signals.json";
 const FED_BAND = 0.25;      // pct points: 2y vs target mid needed to call cuts/hikes priced
 const FED_HIKE_DAYS = 120;  // a hike within this many days = still in a hiking cycle
 const USD_SMA = 50;         // days for the dollar's moving average
-const USD_OFF_HIGH = 3;     // % below its 2-year high to count as "off the high"
+const USD_OFF_HIGH = 3;     // % below its recent high to count as "off the high"
+const USD_HIGH_DAYS = 130;  // trading days (~6 months) for the recent high — a 2y window
+                            // would pick up old peaks and call a rallying dollar "off the high"
 
 const out = {
   updated: new Date().toISOString(),
@@ -123,7 +125,7 @@ function usdFrom(series, source) {
   const last = v.at(-1);
   const sma = v.slice(-USD_SMA).reduce((a, b) => a + b, 0) / USD_SMA;
   let hi = -Infinity, hiDate = null;
-  for (const r of series) if (r.v > hi) { hi = r.v; hiDate = r.d; }
+  for (const r of series.slice(-USD_HIGH_DAYS)) if (r.v > hi) { hi = r.v; hiDate = r.d; }
   const offHigh = ((last - hi) / hi) * 100;                       // ≤ 0
   const wk4 = v.length > 20 ? ((last - v.at(-21)) / v.at(-21)) * 100 : null;
 
