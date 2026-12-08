@@ -1,0 +1,34 @@
+{
+  "updated": "2026-12-08T06:21:12.036Z",
+  "status": {
+    "fed": "ok",
+    "usd": "ok (DXY)"
+  },
+  "fed": {
+    "state": "red",
+    "label": "Still hiking",
+    "lower": 3.75,
+    "upper": 4,
+    "y2": 4.79,
+    "y2Date": "2026-12-04",
+    "spread": 0.92,
+    "lastMove": {
+      "date": "2026-09-17",
+      "dir": "hike",
+      "bp": 25
+    },
+    "asOf": "2026-12-07"
+  },
+  "usd": {
+    "state": "amber",
+    "label": "Off the high, still firm",
+    "source": "DXY (Yahoo)",
+    "last": 104.67,
+    "sma50": 102.76,
+    "high": 109.96,
+    "highDate": "2025-01-13",
+    "offHigh": -4.82,
+    "chg4w": 2.97,
+    "asOf": "2026-12-08"
+  }
+}
