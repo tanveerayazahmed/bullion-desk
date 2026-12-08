@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-08T06:21:12.036Z",
+  "updated": "2026-12-08T06:22:21.221Z",
   "status": {
     "fed": "ok",
     "usd": "ok (DXY)"
@@ -20,15 +20,15 @@
     "asOf": "2026-12-07"
   },
   "usd": {
-    "state": "amber",
-    "label": "Off the high, still firm",
+    "state": "red",
+    "label": "Strong, near its high",
     "source": "DXY (Yahoo)",
-    "last": 104.67,
+    "last": 104.66,
     "sma50": 102.76,
-    "high": 109.96,
-    "highDate": "2025-01-13",
-    "offHigh": -4.82,
-    "chg4w": 2.97,
+    "high": 105.04,
+    "highDate": "2026-12-03",
+    "offHigh": -0.36,
+    "chg4w": 2.96,
     "asOf": "2026-12-08"
   }
 }
