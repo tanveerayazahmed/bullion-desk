@@ -1,27 +1,21 @@
 {
-  "updated": "2026-12-10T08:56:45.136Z",
+  "updated": "2026-12-11T02:16:27.706Z",
   "status": {
-    "metals": "failed: HTTP 404",
+    "metals": "ok",
     "fx": "ok",
     "brent": "ok",
-    "islamicly_gold": "failed: no spot reference to validate against (2 attempts)",
-    "islamicly_silver": "failed: no spot reference to validate against (2 attempts)",
-    "daralsabaek_gold": "failed: no spot reference to validate against (2 attempts)",
-    "daralsabaek_silver": "failed: no spot reference to validate against (2 attempts)",
-    "usAu_carried": "from 2026-12-09T20:22:05.785Z (12.6h old)",
-    "usAg_carried": "from 2026-12-09T20:22:05.785Z (12.6h old)",
-    "inAu_carried": "from 2026-12-09T20:22:05.785Z (12.6h old)",
-    "inAg_carried": "from 2026-12-09T20:22:05.785Z (12.6h old)",
-    "kwAu_carried": "from 2026-12-09T20:22:05.785Z (12.6h old)",
-    "kwAg_carried": "from 2026-12-09T20:22:05.785Z (12.6h old)"
+    "islamicly_gold": "ok (+20.6% vs spot-implied)",
+    "islamicly_silver": "ok (+25.4% vs spot-implied)",
+    "daralsabaek_gold": "ok (+0.3% vs spot-implied)",
+    "daralsabaek_silver": "ok (+16.4% vs spot-implied) [per-kg ÷ 1000]"
   },
-  "usAu": 3754.73999,
-  "usAg": 45.293499,
-  "usdInr": 92.641502,
-  "usdKwd": 0.30892,
-  "oil": 89.68,
-  "inAu": 13311.61,
-  "inAg": 164.32,
-  "kwAu": 37.7,
-  "kwAg": 0.5235850000000001
+  "usAu": 3650.350098,
+  "usAg": 42.602001,
+  "usdInr": 92.839915,
+  "usdKwd": 0.31267,
+  "oil": 88.8,
+  "inAu": 13143.31,
+  "inAg": 159.43,
+  "kwAu": 36.82,
+  "kwAg": 0.498608
 }
