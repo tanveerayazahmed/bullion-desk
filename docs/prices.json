@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-12T03:32:45.861Z",
+  "updated": "2026-12-12T09:51:31.226Z",
   "status": {
     "metals": "ok",
     "fx": "ok",
@@ -8,14 +8,14 @@
     "islamicly_silver": "failed: page.waitForFunction: Timeout 45000ms exceeded. (2 attempts)",
     "daralsabaek_gold": "ok (-0.0% vs spot-implied)",
     "daralsabaek_silver": "ok (+15.3% vs spot-implied) [per-kg ÷ 1000]",
-    "inAu_carried": "from 2026-12-11T18:28:18.416Z (9.1h old)",
-    "inAg_carried": "from 2026-12-11T18:28:18.416Z (9.1h old)"
+    "inAu_carried": "from 2026-12-12T03:32:45.861Z (6.4h old)",
+    "inAg_carried": "from 2026-12-12T03:32:45.861Z (6.4h old)"
   },
   "usAu": 3731.419922,
   "usAg": 43.845501,
   "usdInr": 92.573938,
   "usdKwd": 0.313635,
-  "oil": 82.74,
+  "oil": 83.04,
   "inAu": 13143.31,
   "inAg": 159.43,
   "kwAu": 37.613,
