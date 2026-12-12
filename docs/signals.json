@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-12T03:32:23.358Z",
+  "updated": "2026-12-12T10:23:01.431Z",
   "status": {
     "fed": "ok",
     "usd": "ok (DXY)"
@@ -23,12 +23,12 @@
     "state": "red",
     "label": "Strong, near its high",
     "source": "DXY (Yahoo)",
-    "last": 105.49,
+    "last": 105.51,
     "sma50": 102.98,
     "high": 105.67,
     "highDate": "2026-12-10",
-    "offHigh": -0.17,
-    "chg4w": 2.25,
+    "offHigh": -0.15,
+    "chg4w": 2.27,
     "asOf": "2026-12-11"
   }
 }
