@@ -1,23 +1,23 @@
 {
-  "updated": "2026-12-13T15:18:08.577Z",
+  "updated": "2026-12-14T05:48:09.352Z",
   "status": {
     "metals": "ok",
     "fx": "ok",
     "brent": "ok",
     "islamicly_gold": "failed: page.waitForFunction: Timeout 45000ms exceeded. (2 attempts)",
     "islamicly_silver": "failed: page.waitForFunction: Timeout 45000ms exceeded. (2 attempts)",
-    "daralsabaek_gold": "ok (+0.0% vs spot-implied)",
-    "daralsabaek_silver": "ok (+13.2% vs spot-implied) [per-kg ÷ 1000]",
-    "inAu_carried": "from 2026-12-13T01:42:03.534Z (13.7h old)",
-    "inAg_carried": "from 2026-12-13T01:42:03.534Z (13.7h old)"
+    "daralsabaek_gold": "ok (+0.5% vs spot-implied)",
+    "daralsabaek_silver": "ok (+15.3% vs spot-implied) [per-kg ÷ 1000]",
+    "inAu_carried": "from 2026-12-13T15:18:08.577Z (14.6h old)",
+    "inAg_carried": "from 2026-12-13T15:18:08.577Z (14.6h old)"
   },
-  "usAu": 3731.419922,
-  "usAg": 43.845501,
-  "usdInr": 92.55053,
-  "usdKwd": 0.313434,
-  "oil": 83.04,
+  "usAu": 3709.469971,
+  "usAg": 43.2565,
+  "usdInr": 92.553405,
+  "usdKwd": 0.311754,
+  "oil": 83.85,
   "inAu": 13143.31,
   "inAg": 159.43,
-  "kwAu": 37.613,
+  "kwAu": 37.35,
   "kwAg": 0.5
 }
