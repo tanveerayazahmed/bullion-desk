@@ -1,21 +1,21 @@
 {
-  "updated": "2026-12-18T19:23:44.542Z",
+  "updated": "2026-12-18T22:57:21.105Z",
   "status": {
     "metals": "ok",
     "fx": "ok",
     "brent": "ok",
-    "islamicly_gold": "ok (+19.1% vs spot-implied)",
-    "islamicly_silver": "ok (+21.4% vs spot-implied)",
-    "daralsabaek_gold": "ok (+0.4% vs spot-implied)",
-    "daralsabaek_silver": "ok (+16.1% vs spot-implied) [per-kg ÷ 1000]"
+    "islamicly_gold": "ok (+19.0% vs spot-implied)",
+    "islamicly_silver": "ok (+21.3% vs spot-implied)",
+    "daralsabaek_gold": "ok (+0.6% vs spot-implied)",
+    "daralsabaek_silver": "ok (+16.4% vs spot-implied) [per-kg ÷ 1000]"
   },
-  "usAu": 3654.620117,
-  "usAg": 42.870998,
+  "usAu": 3657.75,
+  "usAg": 42.906502,
   "usdInr": 92.390491,
   "usdKwd": 0.311829,
-  "oil": 87.97,
+  "oil": 88.23,
   "inAu": 12925.47,
   "inAg": 154.66,
-  "kwAu": 36.775,
-  "kwAg": 0.499104
+  "kwAu": 36.881,
+  "kwAg": 0.500544
 }
