@@ -1,8 +1,9 @@
 {
-  "updated": "2026-12-16T09:03:33.525Z",
+  "updated": "2026-12-18T23:15:01.416Z",
   "status": {
-    "fed": "ok",
-    "usd": "ok (DXY)"
+    "fed": "failed: HTTP 403",
+    "usd": "ok (DXY)",
+    "fed_carried": "from 2026-12-16T09:03:33.525Z (2.6 days old)"
   },
   "fed": {
     "state": "red",
@@ -23,12 +24,12 @@
     "state": "red",
     "label": "Strong, near its high",
     "source": "DXY (Yahoo)",
-    "last": 106.23,
-    "sma50": 103.14,
-    "high": 106.23,
+    "last": 106.44,
+    "sma50": 103.39,
+    "high": 106.62,
     "highDate": "2026-12-16",
-    "offHigh": 0,
-    "chg4w": 2.59,
-    "asOf": "2026-12-16"
+    "offHigh": -0.17,
+    "chg4w": 2.45,
+    "asOf": "2026-12-18"
   }
 }
