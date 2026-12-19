@@ -1,9 +1,9 @@
 {
-  "updated": "2026-12-18T23:15:01.416Z",
+  "updated": "2026-12-19T03:33:36.990Z",
   "status": {
     "fed": "failed: HTTP 403",
     "usd": "ok (DXY)",
-    "fed_carried": "from 2026-12-16T09:03:33.525Z (2.6 days old)"
+    "fed_carried": "from 2026-12-18T23:15:01.416Z (0.2 days old)"
   },
   "fed": {
     "state": "red",
