@@ -1,24 +1,25 @@
 {
-  "updated": "2026-12-19T03:33:36.990Z",
+  "updated": "2026-12-19T03:37:04.942Z",
   "status": {
-    "fed": "failed: HTTP 403",
-    "usd": "ok (DXY)",
-    "fed_carried": "from 2026-12-18T23:15:01.416Z (0.2 days old)"
+    "fed": "ok (NY Fed + Treasury; FRED HTTP 403)",
+    "usd": "ok (DXY)"
   },
   "fed": {
     "state": "red",
     "label": "Still hiking",
     "lower": 4,
     "upper": 4.25,
-    "y2": 4.72,
-    "y2Date": "2026-12-14",
-    "spread": 0.59,
+    "y2": 4.81,
+    "y2Date": "2026-12-18",
+    "spread": 0.68,
     "lastMove": {
       "date": "2026-12-10",
       "dir": "hike",
       "bp": 25
     },
-    "asOf": "2026-12-15"
+    "source": "NY Fed + Treasury",
+    "asOf": "2026-12-17",
+    "fetchedAt": "2026-12-19T03:37:55.257Z"
   },
   "usd": {
     "state": "red",
@@ -30,6 +31,7 @@
     "highDate": "2026-12-16",
     "offHigh": -0.17,
     "chg4w": 2.45,
-    "asOf": "2026-12-18"
+    "asOf": "2026-12-18",
+    "fetchedAt": "2026-12-19T03:37:55.363Z"
   }
 }
