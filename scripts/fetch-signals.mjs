@@ -81,13 +81,64 @@ const r2 = (x) => Math.round(x * 100) / 100;
 /* Fed                                                                 */
 /* ------------------------------------------------------------------ */
 
-async function fed() {
+// Primary: FRED. FRED sometimes refuses GitHub's runners outright (403), so
+// the fallback goes to the original publishers: NY Fed (target range, from its
+// EFFR feed) and Treasury.gov (daily par yield curve, 2-year column).
+async function fedFred() {
   const from = daysAgo(800);
   const [up, lo, y2] = await Promise.all([
     fred("DFEDTARU", from),
     fred("DFEDTARL", from),
     fred("DGS2", daysAgo(30)),
   ]);
+  return { up, lo, y2, source: "FRED" };
+}
+
+async function fedAlt() {
+  const today = new Date().toISOString().slice(0, 10);
+  const ny = await get(
+    `https://markets.newyorkfed.org/api/rates/unsecured/effr/search.json?startDate=${daysAgo(800)}&endDate=${today}`
+  );
+  const rows = (ny?.refRates || [])
+    .filter((r) => r.effectiveDate && Number.isFinite(+r.targetRateFrom) && Number.isFinite(+r.targetRateTo))
+    .map((r) => ({ d: r.effectiveDate, lo: +r.targetRateFrom, up: +r.targetRateTo }))
+    .sort((a, b) => a.d.localeCompare(b.d));
+  if (!rows.length) throw new Error("NY Fed: no target range rows");
+
+  const y2 = [];
+  const yr = new Date().getUTCFullYear();
+  for (const y of [yr - 1, yr]) {
+    const csv = await get(
+      `https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/${y}/all?type=daily_treasury_yield_curve&field_tdr_date_value=${y}&page&_format=csv`,
+      "text"
+    );
+    const lines = csv.trim().split(/\r?\n/);
+    const head = lines[0].split(",").map((h) => h.replace(/"/g, "").trim());
+    const col = head.findIndex((h) => /^2 ?yr$/i.test(h));
+    if (col < 0) throw new Error("Treasury: no 2 Yr column");
+    for (const l of lines.slice(1)) {
+      const c = l.split(",").map((x) => x.replace(/"/g, "").trim());
+      const m = c[0].match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
+      const v = parseFloat(c[col]);
+      if (m && Number.isFinite(v)) y2.push({ d: `${m[3]}-${m[1]}-${m[2]}`, v });
+    }
+  }
+  if (!y2.length) throw new Error("Treasury: no 2-year yields");
+  y2.sort((a, b) => a.d.localeCompare(b.d));
+
+  return {
+    up: rows.map((r) => ({ d: r.d, v: r.up })),
+    lo: rows.map((r) => ({ d: r.d, v: r.lo })),
+    y2,
+    source: "NY Fed + Treasury",
+  };
+}
+
+async function fed() {
+  let s;
+  try { s = await fedFred(); }
+  catch (e) { s = await fedAlt(); s.note = `FRED ${e.message}`; }
+  const { up, lo, y2 } = s;
 
   const upper = up.at(-1).v, lower = lo.at(-1).v, mid = (upper + lower) / 2;
   const yld = y2.at(-1);
@@ -123,8 +174,11 @@ async function fed() {
     y2: yld.v, y2Date: yld.d,
     spread: r2(spread),
     lastMove,
+    source: s.source,
     asOf: up.at(-1).d,
+    fetchedAt: new Date().toISOString(),
   };
+  return s.note ? `ok (${s.source}; ${s.note})` : `ok (${s.source})`;
 }
 
 /* ------------------------------------------------------------------ */
@@ -153,6 +207,7 @@ function usdFrom(series, source) {
     high: r2(hi), highDate: hiDate,
     offHigh: r2(offHigh), chg4w: wk4 == null ? null : r2(wk4),
     asOf: series.at(-1).d,
+    fetchedAt: new Date().toISOString(),
   };
 }
 
@@ -177,7 +232,7 @@ async function usdFred() {
 /* Run                                                                 */
 /* ------------------------------------------------------------------ */
 
-try { await fed(); mark("fed", "ok"); }
+try { mark("fed", await fed()); }
 catch (e) { mark("fed", `failed: ${e.message}`); }
 
 try { await usdYahoo(); mark("usd", "ok (DXY)"); }
@@ -189,13 +244,16 @@ catch (e1) {
 // Carry forward — explicitly, never silently.
 let prev = null;
 try { prev = JSON.parse(await readFile(OUT, "utf8")); } catch {}
-if (prev?.updated) {
-  const ageD = (Date.now() - new Date(prev.updated).getTime()) / 864e5;
-  for (const k of ["fed", "usd"]) {
-    if (out[k] == null && prev[k] != null && ageD < 10) {
-      out[k] = prev[k];
-      out.status[k + "_carried"] = `from ${prev.updated} (${ageD.toFixed(1)} days old)`;
-    }
+// Age is measured from when the data was actually fetched, so a value carried
+// across several failed runs still expires after 10 days.
+for (const k of ["fed", "usd"]) {
+  const p = prev?.[k];
+  if (out[k] != null || p == null) continue;
+  const at = p.fetchedAt || p.asOf;
+  const ageD = at ? (Date.now() - new Date(at).getTime()) / 864e5 : Infinity;
+  if (ageD < 10) {
+    out[k] = p;
+    out.status[k + "_carried"] = `fetched ${at} (${ageD.toFixed(1)} days old)`;
   }
 }
 
