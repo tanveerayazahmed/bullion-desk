@@ -37,13 +37,25 @@ function mark(key, msg) {
   console.log(`${key}: ${msg}`);
 }
 
-async function get(url, as = "json") {
-  const r = await fetch(url, {
-    headers: { "user-agent": "bullion-desk signals fetcher" },
-    signal: AbortSignal.timeout(25000),
-  });
-  if (!r.ok) throw new Error(`HTTP ${r.status}`);
-  return as === "json" ? r.json() : r.text();
+// FRED occasionally answers 403/429/5xx to a single request; retry with backoff.
+async function get(url, as = "json", tries = 3) {
+  let last;
+  for (let i = 0; i < tries; i++) {
+    if (i) await new Promise((res) => setTimeout(res, 8000 * i));
+    try {
+      const r = await fetch(url, {
+        headers: {
+          "user-agent": "Mozilla/5.0 (compatible; bullion-desk/1.0; +https://github.com/tanveerayazahmed/bullion-desk)",
+          accept: as === "json" ? "application/json" : "text/csv,text/plain,*/*",
+        },
+        signal: AbortSignal.timeout(25000),
+      });
+      if (r.ok) return as === "json" ? r.json() : r.text();
+      last = new Error(`HTTP ${r.status}`);
+      if (r.status === 404) break;
+    } catch (e) { last = e; }
+  }
+  throw last;
 }
 
 // FRED's no-key CSV: "observation_date,SERIES" then "YYYY-MM-DD,value".
