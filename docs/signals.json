@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-25T23:38:57.680Z",
+  "updated": "2026-12-30T01:02:22.729Z",
   "status": {
     "fed": "ok (FRED)",
     "usd": "ok (DXY)"
@@ -10,7 +10,7 @@
     "lower": 4,
     "upper": 4.25,
     "y2": 4.85,
-    "y2Date": "2026-12-22",
+    "y2Date": "2026-12-28",
     "spread": 0.72,
     "lastMove": {
       "date": "2026-12-10",
@@ -18,20 +18,20 @@
       "bp": 25
     },
     "source": "FRED",
-    "asOf": "2026-12-25",
-    "fetchedAt": "2026-12-25T23:38:58.131Z"
+    "asOf": "2026-12-29",
+    "fetchedAt": "2026-12-30T01:02:23.146Z"
   },
   "usd": {
     "state": "red",
     "label": "Strong, near its high",
     "source": "DXY (Yahoo)",
-    "last": 106.06,
-    "sma50": 103.69,
-    "high": 106.62,
-    "highDate": "2026-12-16",
-    "offHigh": -0.53,
-    "chg4w": 2.31,
-    "asOf": "2026-12-24",
-    "fetchedAt": "2026-12-25T23:38:58.281Z"
+    "last": 106.75,
+    "sma50": 103.87,
+    "high": 106.75,
+    "highDate": "2026-12-30",
+    "offHigh": 0,
+    "chg4w": 2.26,
+    "asOf": "2026-12-30",
+    "fetchedAt": "2026-12-30T01:02:23.279Z"
   }
 }
